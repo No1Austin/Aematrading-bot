@@ -1,6 +1,6 @@
 
 import express from "express";
-
+import createStockDualSearchRouter from "../stock/routes/botStockDualSearchRoutes.js";
 import {
   runStockResearch,
   listPublishedStockSetups
@@ -82,9 +82,8 @@ const handle = (fn) => (req, res) =>
 /* -------------------------------------------------------------------------- */
 
 function requireSupabaseIdentity(req, res, next) {
-  // requireBotAccess must verify the Supabase bearer token and
-  // populate req.botUser from the verified identity. The private
-  // bot cookie is a separate authorization factor.
+  // Identity-dependent monitoring and history endpoints require a
+  // verified user ID. Research routes do not require an owner.
   if (!req.botUser?.id) {
     return res.status(403).json({
       error: "SUPABASE_USER_REQUIRED"
@@ -142,6 +141,21 @@ export default function createBotPrivateRoutes() {
   r.get("/auth/status", botAuthStatus);
 
   r.use(requireBotAccess);
+
+  /* ------------------------------------------------------------------------ */
+  /* Stock dual-horizon research router                                       */
+  /* ------------------------------------------------------------------------ */
+
+  // The router defines POST /dual-search, which is exposed here as
+  // POST /api/crypto/bot/stock/dual-search by the app's existing mount.
+  // Research is read-only; owner-specific watchlist operations still
+  // enforce an identity inside the stock router.
+  r.use(
+    "/stock",
+    createStockDualSearchRouter({
+      requireAccess: (_req, _res, next) => next()
+    })
+  );
 
   /* ------------------------------------------------------------------------ */
   /* Manual trade history                                                     */

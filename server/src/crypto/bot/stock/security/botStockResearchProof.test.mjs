@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {issueStockProof,verifyStockProof,canonicalStockSetup} from './botStockResearchProof.js';
+process.env.AEMA_STOCK_PROOF_SECRET='unit-test-secret-with-more-than-32-characters';
+const row={symbol:'AAPL',horizon:'INTRADAY',researchDirection:'BULL',setup:{approved:true,entry:100,stop:95,target:110}};
+test('signed proof verifies and returns canonical levels',()=>{const token=issueStockProof(row,'owner',{now:1000});assert.deepEqual(verifyStockProof(token,'owner',{now:2000}),canonicalStockSetup(row));});
+test('proof cannot be reused by another user',()=>{const token=issueStockProof(row,'owner',{now:1000});assert.throws(()=>verifyStockProof(token,'other',{now:2000}),/INVALID/)});
+test('proof expires',()=>{const token=issueStockProof(row,'owner',{now:1000,ttlMs:100});assert.throws(()=>verifyStockProof(token,'owner',{now:2000}),/INVALID/)});
+test('tampering is rejected',()=>{const token=issueStockProof(row,'owner',{now:1000});assert.throws(()=>verifyStockProof(token+'x','owner',{now:2000}),/INVALID/)});
+test('conflicting setups are not signed',()=>{assert.equal(issueStockProof({...row,crossHorizonConflict:true},'owner'),null)});

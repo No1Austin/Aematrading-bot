@@ -1,196 +1,109 @@
+import { createClient } from "@supabase/supabase-js";
 
-/**
- * AEMA BOT ACCESS
- *
- * Single-login authentication using Supabase.
- *
- * - No separate bot password.
- * - No bot signing secret.
- * - No private bot session cookie.
- * - Every protected request verifies the Supabase user.
- * - Existing bot middleware exports are preserved.
- */
+let supabaseAuthClient = null;
 
-const SUPABASE_URL = (
-  process.env.SUPABASE_URL || ""
-).replace(/\/+$/, "");
+function getAuthClient() {
+  if (supabaseAuthClient) return supabaseAuthClient;
 
-const SUPABASE_KEY =
-  process.env.SUPABASE_ANON_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  "";
+  const url =
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL;
 
-function getBearerToken(req) {
+  const key =
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY;
+
+  if (!url || !key) return null;
+
+  supabaseAuthClient = createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+
+  return supabaseAuthClient;
+}
+
+async function resolveSupabaseUser(req) {
   const authorization = String(
     req.headers.authorization || ""
   );
 
   const match = authorization.match(/^Bearer\s+(.+)$/i);
 
-  return match?.[1]?.trim() || "";
-}
+  if (!match) return null;
 
-function authError(message, status = 401) {
-  const error = new Error(message);
-  error.status = status;
-  return error;
-}
+  const client = getAuthClient();
 
-async function verifySupabaseUser(req) {
-  const token = getBearerToken(req);
-
-  if (!token) {
-    throw authError("SUPABASE_AUTH_REQUIRED", 401);
-  }
-
-  if (!SUPABASE_URL || !SUPABASE_KEY) {
-    throw authError(
-      "SUPABASE_AUTH_NOT_CONFIGURED",
-      503
-    );
-  }
-
-  let response;
+  if (!client) return null;
 
   try {
-    response = await fetch(
-      `${SUPABASE_URL}/auth/v1/user`,
-      {
-        method: "GET",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${token}`,
-        },
-        signal: AbortSignal.timeout(10000),
-      }
+    const { data, error } = await client.auth.getUser(
+      match[1].trim()
     );
-  } catch {
-    throw authError(
-      "SUPABASE_AUTH_UNAVAILABLE",
-      503
+
+    if (error || !data?.user?.id) return null;
+
+    return data.user;
+  } catch (error) {
+    console.error(
+      "[BOT SUPABASE AUTH]",
+      error?.message || error
     );
+
+    return null;
   }
-
-  if (!response.ok) {
-    if (
-      response.status === 401 ||
-      response.status === 403
-    ) {
-      throw authError(
-        "SUPABASE_AUTH_INVALID",
-        401
-      );
-    }
-
-    throw authError(
-      "SUPABASE_AUTH_UNAVAILABLE",
-      503
-    );
-  }
-
-  let user;
-
-  try {
-    user = await response.json();
-  } catch {
-    throw authError(
-      "SUPABASE_AUTH_INVALID",
-      401
-    );
-  }
-
-  if (!user?.id) {
-    throw authError(
-      "SUPABASE_AUTH_INVALID",
-      401
-    );
-  }
-
-  return user;
 }
 
-function sendAuthError(res, error) {
+// No additional bot password.
+// Populate identity when a valid Supabase token is supplied.
+export async function requireBotAccess(req, res, next) {
+  const user = await resolveSupabaseUser(req);
+
+  req.botUser = user;
+  req.botUserId = user?.id ?? null;
+  req.botAuthMethod = user ? "supabase" : "none";
+
+  return next();
+}
+
+// For user-owned resources such as stock watches.
+export function requireBotIdentity(req, res, next) {
+  if (!req.botUser?.id) {
+    return res.status(401).json({
+      error: "SUPABASE_USER_REQUIRED",
+    });
+  }
+
+  return next();
+}
+
+export async function botAuthStatus(req, res) {
+  const user = await resolveSupabaseUser(req);
+
   res.set("Cache-Control", "no-store");
 
-  return res.status(error.status || 503).json({
-    error: error.message || "BOT_AUTH_FAILED",
+  return res.json({
+    authorized: Boolean(user),
+    method: user ? "supabase" : "none",
+    authenticationRequired: false,
+    userId: user?.id ?? null,
   });
 }
 
-/* ============================================================
-   PROTECTED BOT MIDDLEWARE
-   ============================================================ */
-
-export async function requireBotAccess(
-  req,
-  res,
-  next
-) {
-  try {
-    const user = await verifySupabaseUser(req);
-
-    req.botUser = user;
-    req.botUserId = user.id;
-    req.botAuthMethod = "supabase";
-
-    return next();
-  } catch (error) {
-    return sendAuthError(res, error);
-  }
+export function botLogin(req, res) {
+  return res.status(410).json({
+    error: "SEPARATE_BOT_LOGIN_DISABLED",
+  });
 }
-
-/* ============================================================
-   AUTH STATUS
-   ============================================================ */
-
-export async function botAuthStatus(req, res) {
-  res.set("Cache-Control", "no-store");
-
-  try {
-    const user = await verifySupabaseUser(req);
-
-    return res.json({
-      authorized: true,
-      method: "supabase",
-      userId: user.id,
-    });
-  } catch {
-    return res.json({
-      authorized: false,
-      method: null,
-    });
-  }
-}
-
-/* ============================================================
-   LOGIN COMPATIBILITY
-   ============================================================ */
-
-export async function botLogin(req, res) {
-  res.set("Cache-Control", "no-store");
-
-  try {
-    const user = await verifySupabaseUser(req);
-
-    return res.json({
-      authorized: true,
-      method: "supabase",
-      userId: user.id,
-    });
-  } catch (error) {
-    return sendAuthError(res, error);
-  }
-}
-
-/* ============================================================
-   LOGOUT COMPATIBILITY
-   ============================================================ */
 
 export function botLogout(req, res) {
   res.set("Cache-Control", "no-store");
 
   return res.json({
     authorized: false,
-    method: "supabase",
+    message: "No separate bot session to terminate",
   });
 }

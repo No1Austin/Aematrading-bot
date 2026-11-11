@@ -21,6 +21,8 @@
 
 import resolveSetupLifecycle from "./botSetupLifecycleEngine.js";
 import evaluateEntryStopTargetGuard from "./botEntryStopTargetGuard.js";
+import evaluatePrecisionV3 from "./botPrecisionV3Engine.js";
+import evaluateCandleConfirmationV3 from "./botCandleConfirmationV3.js";
 
 import BOT_CONFIG from "../config/botConfig.js";
 
@@ -1133,6 +1135,24 @@ export function evaluateBotSetupQuality(
   // A planned entry is allowed; a chased, invalidated or already-completed plan is not.
   const priceGuard = evaluateEntryStopTargetGuard({ selectedResult, market, direction });
   blockers.push(...priceGuard.blockers);
+  // V3 runs in shadow mode by default; enable enforcement only after paper validation.
+  const precisionV3 = evaluatePrecisionV3({selectedResult, market, direction, options: {
+    roundTripFeePercent: process.env.AEMA_V3_ROUND_TRIP_FEE_PERCENT ?? null,
+  }});
+  const candleConfirmationV3 = evaluateCandleConfirmationV3({
+    candles: market?.precisionCandlesV3,
+    interval: market?.precisionCandleIntervalV3 ?? '5m',
+    direction,
+    nowMs: Number.isFinite(market?.precisionNowMsV3)
+      ? market.precisionNowMsV3 : Date.now(),
+  });
+  // Candle data must be explicitly supplied and verified closed; no silent fetch or invented signal.
+  // Enforcement is opt-in and fail-closed when confirmation is unavailable.
+  if (process.env.AEMA_V3_ENFORCE === "true") {
+    blockers.push(...precisionV3.blockers);
+    if (process.env.AEMA_V3_REQUIRE_CANDLE === "true" && !candleConfirmationV3.confirmed)
+      blockers.push('V3_CANDLE_CONFIRMATION_REQUIRED');
+  }
 
   /*
    * -------------------------------------------------------
@@ -1197,6 +1217,8 @@ export function evaluateBotSetupQuality(
 
   return {
     priceGuard,
+    precisionV3,
+    candleConfirmationV3,
     lifecycleStatus: lifecycle.status,
     lifecycle,
     approved,

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {evaluatePrecisionV3} from './botPrecisionV3Engine.js';
+const base={selectedResult:{preferredEntry:100,stop:98,targets:[105]},market:{bid:99.99,ask:100.01,spreadPercent:0.02,slippage:{buyPercent:0.01,sellPercent:0.01}},direction:'BULL',options:{roundTripFeePercent:0.1}};
+test('valid long is approved',()=>{const r=evaluatePrecisionV3(base);assert.equal(r.approved,true);assert.equal(r.status,'READY')});
+test('rejects chasing above entry',()=>{const r=evaluatePrecisionV3({...base,market:{...base.market,ask:101}});assert.ok(r.blockers.includes('V3_ENTRY_TOO_EXTENDED'))});
+test('rejects invalidated long',()=>{const r=evaluatePrecisionV3({...base,market:{...base.market,ask:97}});assert.ok(r.blockers.includes('V3_STRUCTURE_INVALIDATED'))});
+test('short direction handles chase correctly',()=>{const r=evaluatePrecisionV3({...base,direction:'BEAR',selectedResult:{preferredEntry:100,stop:102,targets:[95]},market:{...base.market,bid:99.99}});assert.equal(r.approved,true)});
+test('unknown fees produce warning, not fabricated net RR',()=>{const r=evaluatePrecisionV3({...base,options:{}});assert.equal(r.costKnown,false);assert.ok(r.warnings.includes('V3_NET_ECONOMICS_UNAVAILABLE'))});
+test('excessive costs reject setup',()=>{const r=evaluatePrecisionV3({...base,options:{roundTripFeePercent:1}});assert.ok(r.blockers.includes('V3_COST_TOO_HIGH_RELATIVE_TO_STOP'))});

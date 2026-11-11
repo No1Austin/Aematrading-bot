@@ -73,7 +73,7 @@ export async function discoverStockCandidates({symbols,timeframe='5Min',lookback
   const universe = normalizeDiscoverySymbols(symbols);
   if (!universe.length || universe.length > 500) throw new Error('STOCK_DISCOVERY_UNIVERSE_SIZE_INVALID');
   if (!TIMEFRAMES.has(timeframe) || !FEEDS.has(feed)) throw new Error('STOCK_DISCOVERY_MARKET_DATA_OPTIONS_INVALID');
-  if (!Number.isInteger(lookbackDays) || lookbackDays < 5 || lookbackDays > 90) throw new Error('STOCK_DISCOVERY_LOOKBACK_INVALID');
+  if (!Number.isInteger(lookbackDays) || lookbackDays < 5 || lookbackDays > 365) throw new Error('STOCK_DISCOVERY_LOOKBACK_INVALID');
   if (!Number.isInteger(topN) || topN < 1 || topN > 50 || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 50) throw new Error('STOCK_DISCOVERY_LIMIT_INVALID');
   if (!finite(asOf) || !Number.isInteger(minBars) || minBars < 25 || !finite(minPrice) || minPrice <= 0 ||
       !finite(minAverageDollarVolume) || minAverageDollarVolume < 0) throw new Error('STOCK_DISCOVERY_FILTER_INVALID');

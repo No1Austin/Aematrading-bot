@@ -59,3 +59,17 @@
 }
 @media(max-width:380px){.as-command{grid-template-columns:minmax(0,1fr)!important}.as-timeframe{grid-column:auto!important}.as-top-right{gap:4px!important}.as-diag-metrics,.as-detail-grid{grid-template-columns:minmax(0,1fr)!important}}
 @media(prefers-reduced-motion:reduce){.aema-stock-shell *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Stock intelligence detail cards — frontend-only, data-driven. */
+.as-research-detail{display:flex;flex-direction:column;gap:13px}
+.as-research-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.as-research-status span{display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.06em;color:#8ca6a2}
+.as-research-status b{font-size:12px;letter-spacing:0;color:#e1eeea}
+.as-research-blockers{padding:12px;border:1px solid rgba(233,171,74,.22);border-radius:10px;background:rgba(233,171,74,.045)}
+.as-research-blockers>strong{font-size:10px;letter-spacing:.09em;color:#e7bb73}
+.as-research-blockers ul{margin:9px 0 0;padding-left:18px;color:#c6d2cf;font-size:12px;line-height:1.7}
+.as-research-blockers p,.as-research-watch{font-size:12px;color:#a5b7b3;line-height:1.6}
+.as-research-actions{display:flex;gap:8px;flex-wrap:wrap}
+.as-research-actions button{padding:9px 12px;border:1px solid #254a42;border-radius:8px;background:#10201e;color:#d5f4e9;cursor:pointer}
+.as-research-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:640px){.as-research-status{grid-template-columns:1fr}.as-research-actions button{flex:1}}

@@ -46,6 +46,7 @@ import evaluateBotSetupQuality
 import { buildVolatilityResearchDiagnostic } from "../risk/botVolatilityResearchDiagnostic.js";
 import analyzeAdaptiveStopGeometry from "./botAdaptiveStopGeometryEngine.js";
 import plan15mScenario from "./bot15mPredictionPlanner.js";
+import evaluateDirectionAgreementV3 from "../direction/botDirectionAgreementV3.js";
 
 /*
  * ---------------------------------------------------------
@@ -596,6 +597,17 @@ if (
    * -------------------------------------------------------
    */
 
+  // Independent direction evidence is observational; never manufacture agreement
+  // from repeated copies of the same upstream decision.
+  const v3DirectionSignals = [
+    { source: "market_structure", direction: structure?.direction },
+    { source: "market_regime", direction: regime?.direction },
+  ].filter(s => ["BULL", "BEAR", "LONG", "SHORT"].includes(String(s.direction || "").toUpperCase()));
+  const directionAgreementV3 = evaluateDirectionAgreementV3({
+    direction: researchDirection,
+    signals: v3DirectionSignals,
+  });
+
   const setupQuality =
     safeRun(
       "SETUP_QUALITY",
@@ -603,7 +615,14 @@ if (
       () =>
         evaluateBotSetupQuality(
           candidate,
-          market,
+          {
+            ...market,
+            // Use the SAME closed, point-in-time candles as the strategy detector.
+            precisionCandlesV3: closedSetupCandles,
+            precisionCandleIntervalV3: setupCandleInterval,
+            precisionNowMsV3: Number.isFinite(options?.replayNowMs)
+              ? options.replayNowMs : Date.now(),
+          },
           structure,
           regime,
           strategySelection,
@@ -1032,6 +1051,9 @@ if (
         ),
 
    prediction15m,
+   precisionV3: setupQuality?.precisionV3 ?? null,
+   candleConfirmationV3: setupQuality?.candleConfirmationV3 ?? null,
+   directionAgreementV3,
    volatilityResearch,
 stopActivation,
 volatilityStopComparison,

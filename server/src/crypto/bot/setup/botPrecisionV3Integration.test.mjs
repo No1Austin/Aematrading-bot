@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {evaluateCandleConfirmationV3} from './botCandleConfirmationV3.js';
+import {evaluateDirectionAgreementV3} from '../direction/botDirectionAgreementV3.js';
+import {summarizePrecisionV3Trades} from '../diagnostics/botPrecisionV3Metrics.js';
+const base=Date.parse('2026-11-10T12:00:00Z');
+const candles=Array.from({length:8},(_,i)=>({openTime:base+i*300000,open:100+i,high:101+i,low:99+i,close:100.5+i,volume:10}));
+test('missing candles never imply confirmation',()=>assert.equal(evaluateCandleConfirmationV3({direction:'BULL'}).status,'UNAVAILABLE'));
+test('open candle excluded',()=>assert.equal(evaluateCandleConfirmationV3({direction:'BULL',candles,nowMs:base+7*300000+1000}).evidence?.closedCount,7));
+test('direction conflict detected',()=>assert.equal(evaluateDirectionAgreementV3({direction:'BULL',signals:[{source:'a',direction:'BEAR'},{source:'b',direction:'BEAR'}]}).status,'CONFLICT'));
+test('metrics ignore missing outcomes',()=>assert.equal(summarizePrecisionV3Trades([{netR:2,strategy:'x'},{netR:-1,strategy:'x'},{}]).expectancyR,.5));
