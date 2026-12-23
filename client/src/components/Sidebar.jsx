@@ -102,7 +102,7 @@ export default function Sidebar() {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       setMobileOpen(false);
-      navigate("/login", { replace: true });
+      navigate("/", { replace: true });
     } catch (error) {
       setLogoutError(error?.message || "Could not log out. Please try again.");
     } finally {

@@ -4,6 +4,8 @@ import {
 
   Outlet,
 
+  Navigate,
+
   useLocation,
 
 } from "react-router-dom";
@@ -455,7 +457,7 @@ export default function RequireAuth() {
 
         to="/login"
 
-        state={{ from: location.pathname }}
+        state={{ from: location.pathname + location.search }}
 
         replace
 

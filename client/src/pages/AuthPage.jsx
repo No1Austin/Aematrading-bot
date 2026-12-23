@@ -11,7 +11,7 @@ export default function AuthPage({ mode = 'login' }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const next = location.state?.from || '/dashboard';
+  const next = location.state?.from || '/';
   if (user && mode !== 'reset') return <Navigate to={next} replace />;
   async function submit(event) {
     event.preventDefault(); setBusy(true); setMessage('');
@@ -22,10 +22,10 @@ export default function AuthPage({ mode = 'login' }) {
         if (ref) sessionStorage.setItem('aema_pending_referral', ref);
         const { data, error } = await supabase.auth.signUp({
           email, password,
-          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+          options: { emailRedirectTo: `${window.location.origin}/` },
         });
         if (error) throw error;
-        if (data.session) navigate('/dashboard', { replace: true });
+        if (data.session) navigate('/', { replace: true });
         else setMessage('Check your email for a confirmation link.');
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
