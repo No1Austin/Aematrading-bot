@@ -37,7 +37,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="/bot/*" element={<BotApp />} />
           <Route path="/billing" element={<BillingPage />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Navigate to="/" replace />} />
           <Route path="/markets" element={<Markets />} />
           <Route path="/scanner" element={<Scanner />} />
           <Route path="/research" element={<Research />} />
@@ -57,7 +57,7 @@ export default function App() {
           <Route path="/crypto/health" element={<CryptoHealth />} />
         </Route>
 
-        <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/app" element={<Navigate to="/" replace />} />
         <Route path="/app/billing" element={<Navigate to="/billing" replace />} />
         <Route path="/app/markets" element={<Navigate to="/markets" replace />} />
         <Route path="/app/scanner" element={<Navigate to="/scanner" replace />} />
@@ -74,6 +74,7 @@ export default function App() {
         <Route path="/app/crypto/emerging-dex" element={<Navigate to="/crypto/emerging-dex" replace />} />
         <Route path="/app/crypto/positions" element={<Navigate to="/crypto/emerging-dex" replace />} />
         <Route path="/app/crypto/health" element={<Navigate to="/crypto/health" replace />} />
+        <Route path="/home" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

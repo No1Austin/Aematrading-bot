@@ -136,7 +136,7 @@ export default function BillingPage() {
               "Subscription confirmed! Opening your dashboard..."
             );
 
-            navigate("/dashboard", { replace: true });
+            navigate("/", { replace: true });
             return;
           }
         } catch (err) {
@@ -229,7 +229,7 @@ export default function BillingPage() {
         );
       }
 
-      navigate("/dashboard", { replace: true });
+      navigate("/", { replace: true });
     }
   }
 

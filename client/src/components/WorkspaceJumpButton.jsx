@@ -17,7 +17,7 @@ export default function WorkspaceJumpButton({
   const destination =
     crypto
       ? "/crypto"
-      : "/dashboard";
+      : "/";
 
   const Icon =
     crypto

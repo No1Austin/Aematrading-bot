@@ -44,7 +44,7 @@ export default function AuthPage({ mode = "login" }) {
 
         if (error) throw error;
         if (data?.session) {
-          navigate("/dashboard", { replace: true });
+          navigate("/", { replace: true });
           return;
         }
         setMessage(
@@ -73,7 +73,7 @@ export default function AuthPage({ mode = "login" }) {
           !from.startsWith("//") &&
           !from.startsWith("/\\")
             ? from
-            : "/dashboard";
+            : "/";
 
         navigate(destination, { replace: true });
       }

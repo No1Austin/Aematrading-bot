@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "createdAt": "2026-11-11T05:44:44.718Z",
+  "createdAt": "2026-12-23T02:16:07.616Z",
   "metadata": {
     "automaticCheckpoint": true,
     "reason": "PERIODIC_CHECKPOINT",
     "dirtyBeforeCheckpoint": true,
-    "requestedAt": "2026-11-11T05:44:44.717Z",
+    "requestedAt": "2026-12-23T02:16:07.615Z",
     "checkpointType": "AEMA_CRYPTO_PAPER_TRADING",
-    "capturedAt": "2026-11-11T05:44:44.718Z",
+    "capturedAt": "2026-12-23T02:16:07.615Z",
     "paperExecution": true,
     "liveExecution": false
   },
   "state": {
-    "capturedAt": "2026-11-11T05:44:44.718Z",
+    "capturedAt": "2026-12-23T02:16:07.615Z",
     "ledger": {
       "version": 1,
       "startingEquity": 10000,
@@ -35,7 +35,7 @@
       "processedFundingIds": [],
       "transactions": [],
       "startedAt": "2026-11-09T00:20:22.283Z",
-      "updatedAt": "2026-11-11T05:39:44.721Z",
+      "updatedAt": "2026-11-11T20:22:47.129Z",
       "defaultFeeRate": 0,
       "paperExecution": true,
       "liveExecution": false,
@@ -52,7 +52,7 @@
       "processedCycleKeys": [],
       "processedClientOrderIds": [],
       "lockedSymbols": [],
-      "exportedAt": "2026-11-11T05:44:44.718Z",
+      "exportedAt": "2026-12-23T02:16:07.615Z",
       "paperExecution": true,
       "liveExecution": false,
       "executionAuthority": false
@@ -66,7 +66,7 @@
       "positions": [],
       "fills": [],
       "stops": [],
-      "exportedAt": "2026-11-11T05:44:44.718Z"
+      "exportedAt": "2026-12-23T02:16:07.615Z"
     },
     "safety": {
       "paperExecution": true,

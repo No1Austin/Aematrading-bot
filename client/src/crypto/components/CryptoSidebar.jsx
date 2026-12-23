@@ -197,7 +197,7 @@ export default function CryptoSidebar() {
 
           <div className="crypto-sidebar-workspace-grid">
             <NavLink
-              to="/dashboard"
+              to="/"
               className="crypto-sidebar-workspace"
             >
               <span className="crypto-sidebar-workspace-icon">

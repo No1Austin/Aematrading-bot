@@ -26,7 +26,7 @@ const primaryItems = [
   [
     "Dashboard",
     LayoutDashboard,
-    "/dashboard",
+    "/",
     "Market overview",
   ],
   [
@@ -228,7 +228,7 @@ export default function Sidebar() {
 
             <div className="aema-workspace-options">
               <NavLink
-                to="/dashboard"
+                to="/"
                 end
                 className={({ isActive }) =>
                   [
@@ -304,7 +304,7 @@ export default function Sidebar() {
                   <NavLink
                     key={label}
                     to={to}
-                    end={to === "/dashboard"}
+                    end={to === "/"}
                     className={navClass}
                   >
                     <span className="aema-nav-active-indicator" />
